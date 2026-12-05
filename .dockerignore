@@ -1,0 +1,11 @@
+.venv
+.git
+.env
+models
+tests
+frontend
+scripts
+__pycache__
+*.py[oc]
+.pytest_cache
+.ruff_cache

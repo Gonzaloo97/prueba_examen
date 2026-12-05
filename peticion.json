@@ -1,0 +1,8 @@
+{
+  "distancia_km": 450.0,
+  "peso_kg": 2.5,
+  "dias_prometidos": 3,
+  "transportista": "estandar",
+  "es_internacional": false,
+  "envios_en_cola": 120
+}
