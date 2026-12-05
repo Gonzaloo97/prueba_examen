@@ -12,6 +12,15 @@ MENSAJE_NO_AUTORIZADO = "API key incorrecta o ausente"
 
 def verificar_api_key(x_api_key: Annotated[str | None, Header()] = None) -> None:
     """401 si no hay clave configurada, si falta la cabecera o si no coincide."""
-    # TODO C2: 401 con detail=MENSAJE_NO_AUTORIZADO en los tres casos.
-    #   Compara de forma segura.
-    raise NotImplementedError("TODO C2: verificar_api_key")
+    clave_correcta = obtener_api_key()
+
+    error_401 = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail=MENSAJE_NO_AUTORIZADO,
+    )
+
+    if clave_correcta is None or x_api_key is None:
+        raise error_401
+
+    if not secrets.compare_digest(x_api_key.encode(), clave_correcta.encode()):
+        raise error_401

@@ -1,4 +1,5 @@
 """Contratos de entrada y salida del modelo (B1 y B2). Reglas en el enunciado."""
+
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -9,39 +10,32 @@ MAX_KM_NACIONAL = 1500
 class EnvioEntrada(BaseModel):
     """Datos de un envio."""
 
-    # TODO B1: contrato de entrada (tabla del enunciado):
-    #   - rechazar campos desconocidos;
-    #   - los 6 campos con su tipo y sus rangos;
-    #   - `transportista` normalizado (espacios y mayusculas) antes de validarlo;
-    #   - regla entre campos: un envio NO internacional no puede superar
-    #     MAX_KM_NACIONAL km. Mensaje: "Un envio nacional no puede superar 1500 km".
-    
     model_config = ConfigDict(extra="forbid")
-    distancia_km: float = Field(ge=0, le=5000, description="Distancia del envio en km (0 a 5000)")   
-    peso_kg: float = Field(gt=0, le=70, description="Peso del envio en kg (0 a 70)")
-    dias_prometidos: int = Field(ge=1, le=15, description="Dias prometidos de entrega (1 a 15)")
-    transportista: Literal["rapido", "estandar", "economico"] = Field(min_length=1, description="Transportista del envio")  
-    es_internacional: bool = Field(description="Si el envio es internacional o no")
-    envios_en_cola: int = Field(ge=0, le=1000, description="Cantidad de envios en cola (0 a 1000)")
 
-    @field_validator("transportista",mode="before")
+    distancia_km: float = Field(gt=0, le=5000)
+    peso_kg: float = Field(gt=0, le=70)
+    dias_prometidos: int = Field(ge=1, le=15)
+    transportista: Literal["rapido", "estandar", "economico"]
+    es_internacional: bool
+    envios_en_cola: int = Field(ge=0, le=1000)
+
+    @field_validator("transportista", mode="before")
     @classmethod
-    def normalizar_transportista(cls, v: str) -> str:
-        return v.strip().lower()    
+    def normalizar_transportista(cls, valor):
+        if isinstance(valor, str):
+            valor = valor.strip().lower()
+        return valor
 
     @model_validator(mode="after")
-    def validar_distancia_internacional(self):
+    def comprobar_envio_nacional(self):
         if not self.es_internacional and self.distancia_km > MAX_KM_NACIONAL:
-            raise ValueError(f"Un envio nacional no puede superar {MAX_KM_NACIONAL} km")
+            raise ValueError("Un envio nacional no puede superar 1500 km")
         return self
-    
+
 
 class PrediccionSalida(BaseModel):
     """Respuesta del modelo."""
 
-    # TODO B2: probabilidad_retraso (0 a 1), nivel ("a_tiempo", "riesgo" o
-    #   "retraso_probable") y version_modelo (texto).
-    probabilidad_retraso: float = Field(ge=0, le=1, description="Probabilidad de retraso (0 a 1)")
-    nivel: Literal["a_tiempo", "riesgo", "retraso_probable"] = Field(min_length=1, description="Nivel de riesgo del envio")
-    version_modelo: str = Field(min_length=1, description="Version del modelo utilizado")           
-
+    probabilidad_retraso: float = Field(ge=0, le=1)
+    nivel: Literal["a_tiempo", "riesgo", "retraso_probable"]
+    version_modelo: str
